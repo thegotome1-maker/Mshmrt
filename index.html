@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>סידור עבודה</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      min-height: 100vh;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .top-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: #dbeafe;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .section {
+      background: rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 15px;
+      color: #e2e8f0;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      background: white;
+      color: #111827;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(90deg, #38bdf8, #2563eb);
+      color: white;
+      transition: 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.08);
+      text-align: center;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .result-date {
+      font-size: 15px;
+      color: #cbd5e1;
+    }
+
+    .result-week {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .hard {
+      color: #f87171;
+    }
+
+    .easy {
+      color: #4ade80;
+    }
+
+    .medium {
+      color: #facc15;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #cbd5e1;
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="top-badge">סידור עבודה אוטומטי</div>
+    <h1> משמרת ״א״ בדיקת סוג השבוע</h1>
+    <p class="subtitle">
+      בחר תאריך ותקבל מיד אם הוא נופל על שבוע קשה, קל או בינוני.
+    </p>
+
+    <div class="section">
+      <label for="dateInput">בחר תאריך</label>
+      <input type="date" id="dateInput">
+    </div>
+
+    <button onclick="checkWeek()">בדוק שבוע</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-date">עדיין לא נבחר תאריך</div>
+      <div class="result-week">--</div>
+    </div>
+
+    <div class="footer-note">
+    </div>
+  </div>
+
+  <script>
+    function checkWeek() {
+      const input = document.getElementById("dateInput").value;
+      const resultBox = document.getElementById("resultBox");
+
+      if (!input) {
+        resultBox.innerHTML = `
+          <div class="result-date">לא נבחר תאריך</div>
+          <div class="result-week">--</div>
+        `;
+        return;
+      }
+
+      const baseDate = new Date("2026-05-10");
+      const selectedDate = new Date(input);
+
+      const diffTime = selectedDate - baseDate;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      const weeks = Math.floor(diffDays / 7);
+
+      const cycle = ["קשה", "קל", "בינוני"];
+      const index = ((weeks % 3) + 3) % 3;
+      const weekType = cycle[index];
+
+      const hebrewDate = selectedDate.toLocaleDateString('he-IL', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      let className = "";
+      if (weekType === "קשה") className = "hard";
+      if (weekType === "קל") className = "easy";
+      if (weekType === "בינוני") className = "medium";
+
+      resultBox.innerHTML = `
+        <div class="result-date">${hebrewDate}</div>
+        <div class="result-week ${className}">${weekType}</div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
